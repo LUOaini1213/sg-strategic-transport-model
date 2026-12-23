@@ -119,7 +119,9 @@
   "mean_km_cell_level_model": 15.07637686,
   "mean_km_model_zone_level": 14.26408668,
   "r2_cells": 0.9893782595,
-  "srmse_cells": 0.1324445143
+  "r2_cells_no_distance": 0.7607148933,
+  "srmse_cells": 0.1324445143,
+  "srmse_cells_no_distance": 0.6286166721
  },
  "generation": {
   "am_peak_hour_trips": 461927.7947,
@@ -279,9 +281,17 @@
  },
  "mode_choice": {
   "converged": true,
+  "holdout_baseline_r2_car_share": 0.4153095436,
+  "holdout_baseline_r2_pt_share": 0.7960723496,
+  "holdout_baseline_weighted_mae_car_points": 4.435113371,
+  "holdout_baseline_weighted_mae_pt_points": 3.534569842,
   "holdout_cells": 206,
   "holdout_r2_car_share": 0.6147573134,
   "holdout_r2_pt_share": 0.7895765219,
+  "holdout_two_margin_baseline_r2_car_share": 0.7061165941,
+  "holdout_two_margin_baseline_r2_pt_share": 0.856486512,
+  "holdout_two_margin_baseline_weighted_mae_car_points": 2.754632761,
+  "holdout_two_margin_baseline_weighted_mae_pt_points": 3.147585613,
   "holdout_weighted_mae_car_points": 3.034001122,
   "holdout_weighted_mae_pt_points": 3.552801033,
   "log_likelihood": -3168747.644,

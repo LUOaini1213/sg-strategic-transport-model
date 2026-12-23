@@ -94,6 +94,7 @@ def context() -> dict:
              speed_tag=pct(net["speed_from_tag_share"], 0))
     dc = s["distribution_commute"]
     c.update(dc_a=f(dc["a"], 3), dc_b=f(dc["b_per_km"], 4), dc_r2=f(dc["r2_cells"], 3), dc_srmse=f(dc["srmse_cells"], 3),
+             dc_r2_nodist=f(dc["r2_cells_no_distance"], 3), dc_srmse_nodist=f(dc["srmse_cells_no_distance"], 3),
              dc_cells=i(dc["cells"]), dc_mean=f(dc["mean_km_model_zone_level"], 1),
              dc_cell_census=f(dc["mean_km_cell_level_census"], 2), dc_cell_model=f(dc["mean_km_cell_level_model"], 2),
              dc_cr=f(dc["coincidence_ratio_cell_level"], 3), dc_intra=pct(dc["intrazonal_share_model"]))
@@ -127,7 +128,14 @@ def context() -> dict:
              mc_res_r2=f(m["residence_r2_car_share"], 2), mc_work_r2=f(m["workplace_r2_car_share"], 2),
              mc_hold_n=i(m["holdout_cells"]), mc_hold_r2car=f(m["holdout_r2_car_share"], 2),
              mc_hold_r2pt=f(m["holdout_r2_pt_share"], 2), mc_hold_maecar=f(m["holdout_weighted_mae_car_points"], 1),
-             mc_hold_maept=f(m["holdout_weighted_mae_pt_points"], 1))
+             mc_hold_maept=f(m["holdout_weighted_mae_pt_points"], 1),
+             mc_base_r2car=f(m["holdout_baseline_r2_car_share"], 2), mc_base_r2pt=f(m["holdout_baseline_r2_pt_share"], 2),
+             mc_base_maecar=f(m["holdout_baseline_weighted_mae_car_points"], 1),
+             mc_base_maept=f(m["holdout_baseline_weighted_mae_pt_points"], 1),
+             mc_two_r2car=f(m["holdout_two_margin_baseline_r2_car_share"], 2),
+             mc_two_r2pt=f(m["holdout_two_margin_baseline_r2_pt_share"], 2),
+             mc_two_maecar=f(m["holdout_two_margin_baseline_weighted_mae_car_points"], 1),
+             mc_two_maept=f(m["holdout_two_margin_baseline_weighted_mae_pt_points"], 1))
     prof = pd.read_csv(RES / "mode_choice_time_profile.csv")
     best = prof[prof.estimated].iloc[0]
     c["profile_table"] = table(
@@ -202,6 +210,10 @@ def context() -> dict:
     c["jrl_tengah_pt_pts"] = pts(ms["ds_2030_jrl"]["tengah_residents"]["pt"] - ms["dm_2030"]["tengah_residents"]["pt"], 2)
     c["jrl_car_trips"] = i(ms["ds_2030_jrl"]["car_trips_per_hour"] - ms["dm_2030"]["car_trips_per_hour"])
     c["tengah_car_trips"] = i(ms["dm_2030"]["car_trips_per_hour"] - ms["base_2020"]["car_trips_per_hour"])
+    # the background factor multiplies every commuter car trip, so divide it out to get the trips mode choice moved
+    bg = cfg["assignment"]["background_factor"]["value"]
+    c["jrl_car_trips_commute"] = i((ms["ds_2030_jrl"]["car_trips_per_hour"] - ms["dm_2030"]["car_trips_per_hour"]) / bg)
+    c["tengah_car_trips_commute"] = i((ms["dm_2030"]["car_trips_per_hour"] - ms["base_2020"]["car_trips_per_hour"]) / bg)
     wm = pd.read_csv(RES / "scenario_mode_share_west.csv")
     wm = wm[wm.commuters_ds_2030_jrl > 0].sort_values("commuters_ds_2030_jrl", ascending=False)
     c["west_mode_table"] = table(["Planning area (West Region)", "commuters 2030", "PT 2020", "PT 2030 without JRL",
