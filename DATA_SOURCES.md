@@ -47,6 +47,6 @@ Nothing here suggests that any analysis is endorsed by or attributed to the Gove
 
 ## Not used
 
-- No traffic counts (there are no public link-level counts for Singapore's roads).
+- No traffic counts. LTA DataMall's Traffic Flow dataset (API User Guide & Documentation, version 6.11, 30 October 2026, section 2.26, https://datamall.lta.gov.sg/content/dam/datamall/datasets/LTA_DataMall_API_User_Guide.pdf, read 2026-12-23: "Returns hourly average traffic flow, taken from a representative month of every quarter during 0700-0900 hours") was not downloaded; it needs an AccountKey, and how its records map to road links was not checked. Earlier versions of this repository said that no public traffic counts exist; that statement was withdrawn when this dataset was found.
 - No LTA DataMall train origin-destination data, traffic speed bands or traffic images.
 - No DataMall AccountKey is stored in this repository or used by its scripts.

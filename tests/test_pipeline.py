@@ -82,6 +82,20 @@ def test_snapshot_summary_matches_committed(fresh):
                 assert vn == pytest.approx(vo, rel=1e-4, abs=1e-6), k
         else:
             assert vn == vo, k
+    # the baselines printed next to the model's scores, worked out again from the committed tables
+    s = json.loads((RES / "summary.json").read_text(encoding="utf-8"))
+    dc, mc = s["distribution_commute"], s["mode_choice"]
+    N = pd.read_csv(RES / "calibration_commute_cells.csv").pivot(index="region_of_residence", columns="workplace",
+                                                               values="census_commuters")
+    ind = N.sum(axis=1).values[:, None] * N.sum(axis=0).values[None] / N.values.sum()
+    assert dc["r2_cells_no_distance"] == pytest.approx(np.corrcoef(ind.ravel(), N.values.ravel())[0, 1] ** 2, rel=1e-5)
+    cells = pd.read_csv(RES / "mode_shares_holdout_cells.csv")
+    work = pd.read_csv(RES / "mode_shares_workplace.csv").set_index("workplace")
+    for m in ("car", "pt"):
+        base, obs = cells.workplace.map(work[f"census_{m}"]), cells[f"census_{m}"]
+        mae = 100 * np.average((base - obs).abs(), weights=cells.census_commuters)
+        assert mc[f"holdout_baseline_weighted_mae_{m}_points"] == pytest.approx(mae, rel=1e-4)
+        assert mc[f"holdout_baseline_r2_{m}_share"] == pytest.approx(np.corrcoef(base, obs)[0, 1] ** 2, rel=1e-4)
 
 
 def test_snapshot_tables_match_committed(fresh):

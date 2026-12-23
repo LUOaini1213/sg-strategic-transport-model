@@ -9,7 +9,7 @@
     "benefit_growth_per_year": {"value": 0.0, "label": "ASSUMPTION", "note": "the model has one forecast year (2030); demand and unit values are held constant in real terms over the appraisal period"}
   },
   "discounting": {
-    "schedule": {"value": [[30, 0.035], [75, 0.03]], "label": "REAL", "note": "[last year counted from the base year, annual rate]. TAG Unit A1.1 (May 2026), paragraph 2.7.6: '3.5% should be applied for years between the current year (the year the appraisal is taking place) and year 30 of an appraisal', '3% for years 31 to 75'. https://www.gov.uk/government/publications/tag-unit-a1-1-cost-benefit-analysis, read 2026-11-23. Singapore's public-sector discount rate is not published, so using the UK schedule is an ASSUMPTION"},
+    "schedule": {"value": [[30, 0.035], [75, 0.03]], "label": "REAL", "note": "[last year counted from the base year, annual rate]. TAG Unit A1.1 (May 2026), paragraph 2.7.6: '3.5% should be applied for years between the current year (the year the appraisal is taking place) and year 30 of an appraisal', '3% for years 31 to 75'. https://www.gov.uk/government/publications/tag-unit-a1-1-cost-benefit-analysis, read 2026-11-23. Singapore's public-sector discount rate was not found in a public source, so using the UK schedule is an ASSUMPTION"},
     "schedule_green_book_2026": {"value": [[30, 0.03], [75, 0.025]], "label": "REAL", "note": "sensitivity test. HM Treasury, The Green Book (2026), HTML version updated 28 October 2026, chapter 6, 'Discounting': the social time preference rate 'is set at 3.00% in real terms for years 1 to 30 of an appraisal', 'It is 2.50% for years 31 to 75'. https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026, read 2026-11-23, wording checked against the page text 2026-11-24"},
     "high_rate": {"value": 0.07, "label": "ASSUMPTION", "note": "sensitivity test with a flat high rate; not taken from a source that was opened"}
   },
@@ -30,7 +30,7 @@
     "road_peak_hours_per_day": {"value": 2.0, "label": "ASSUMPTION", "note": "road decongestion is counted for the modelled AM peak hour and one mirrored PM peak hour only; no benefit is counted in any other hour. This is a low count"}
   },
   "costs": {
-    "capital_cost_pv_sgd_million": {"value": 4000.0, "label": "ILLUSTRATIVE", "note": "round placeholder, expressed as a present value in the base year. No total cost for the Jurong Region Line has been published; LTA's individual contract awards were not added up. Every ratio that uses it is illustrative"},
+    "capital_cost_pv_sgd_million": {"value": 4000.0, "label": "ILLUSTRATIVE", "note": "round placeholder, expressed as a present value in the base year. No total cost for the Jurong Region Line was found in a public source; LTA's individual contract awards were not added up. Every ratio that uses it is illustrative"},
     "operating_cost_sgd_million_per_year": {"value": 60.0, "label": "ILLUSTRATIVE", "note": "round placeholder for operation, maintenance and renewals, constant in real terms from the opening year; no source"}
   },
   "land_use_test": {

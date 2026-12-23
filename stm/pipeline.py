@@ -7,7 +7,7 @@ Steps
                            region-of-residence x workplace matrix; a bus-trip gravity model calibrated to the
                            DataMall bus trip-length distribution (July 2026) and validated on August 2026
   d  mode choice           multinomial logit calibrated to Census mode shares by planning area
-  e  assignment            bi-conjugate Frank-Wolfe user equilibrium, BPR links, relative gap <= 1e-4
+  e  assignment            bi-conjugate Frank-Wolfe user equilibrium, BPR links, relative gap <= 1e-6
   f  validation            bus OD comparison; road plausibility (V/C, screenlines); no traffic counts
   g  2030 scenarios        Tengah build-out, with and without the Jurong Region Line; junction growth factors
 """
@@ -235,6 +235,9 @@ def run(out: Path = RESULTS, assign_scenarios: bool = True, verbose: bool = True
     summary["distribution_commute"] = {
         "deterrence": "gamma", "a": a_c, "b_per_km": b_c, "log_likelihood": ll_c,
         "cells": int(N.size), "r2_cells": S.r_squared(Mg, N), "srmse_cells": S.srmse(Mg, N),
+        # baseline: row total x column total / grand total, i.e. the same trip ends with no distance effect
+        "r2_cells_no_distance": S.r_squared(np.outer(N.sum(1), N.sum(0)) / N.sum(), N),
+        "srmse_cells_no_distance": S.srmse(np.outer(N.sum(1), N.sum(0)) / N.sum(), N),
         "mean_km_model_zone_level": G.mean_cost(T, d),
         "mean_km_cell_level_census": obs_cell_mean, "mean_km_cell_level_model": mod_cell_mean,
         "coincidence_ratio_cell_level": G.coincidence_ratio(p_obs, p_mod),
@@ -344,6 +347,8 @@ def run(out: Path = RESULTS, assign_scenarios: bool = True, verbose: bool = True
     w_cells = tot_cells[big]
     share_res_obs = obs_res / obs_res.sum(1, keepdims=True)
     share_work_obs = obs_work / obs_work.sum(1, keepdims=True)
+    # baseline for the held-out cells: every region gets the Census share of the workplace area (a calibration target)
+    sh_base = np.broadcast_to(share_work_obs[None], sh_obs.shape)
     tot_mod = (P0 * T[None]).sum(axis=(1, 2)) / T.sum()
     tot_obs = obs_res.sum(0) / obs_res.sum()
     summary["mode_choice"] = {
@@ -356,6 +361,11 @@ def run(out: Path = RESULTS, assign_scenarios: bool = True, verbose: bool = True
         "residence_r2_car_share": S.r_squared(S_res[:, 0], share_res_obs[:, 0]),
         "workplace_r2_car_share": S.r_squared(S_work[:, 0], share_work_obs[:, 0]),
         "holdout_cells": int(big.sum()),
+        **{f"holdout_baseline_r2_{m}_share": S.r_squared(sh_base[big][:, k], sh_obs[big][:, k])
+           for k, m in ((0, "car"), (1, "pt"))},
+        **{f"holdout_baseline_weighted_mae_{m}_points": float(np.average(np.abs(sh_base[big][:, k] - sh_obs[big][:, k]),
+                                                                         weights=w_cells) * 100)
+           for k, m in ((0, "car"), (1, "pt"))},
         "holdout_r2_car_share": S.r_squared(sh_mod[big][:, 0], sh_obs[big][:, 0]),
         "holdout_r2_pt_share": S.r_squared(sh_mod[big][:, 1], sh_obs[big][:, 1]),
         "holdout_weighted_mae_car_points": float(np.sum(w_cells * np.abs(sh_mod[big][:, 0] - sh_obs[big][:, 0])) / w_cells.sum() * 100),
