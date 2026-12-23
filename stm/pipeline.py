@@ -349,6 +349,13 @@ def run(out: Path = RESULTS, assign_scenarios: bool = True, verbose: bool = True
     share_work_obs = obs_work / obs_work.sum(1, keepdims=True)
     # baseline for the held-out cells: every region gets the Census share of the workplace area (a calibration target)
     sh_base = np.broadcast_to(share_work_obs[None], sh_obs.shape)
+    # stricter baseline from both calibration targets, no transport input: workplace share + region share - overall share
+    # (residence rows summed to regions; the "Others" row has no region and is left out)
+    pa_region = z.groupby("planning_area").region.first()
+    res_reg = np.array([M.REGIONS.index(pa_region[M.pa_title(p)]) if p != "Others" else -1 for p in res_rows])
+    reg_obs = np.stack([obs_res[res_reg == g].sum(0) for g in range(len(M.REGIONS))])
+    share_reg_obs = reg_obs / reg_obs.sum(1, keepdims=True)
+    sh_both = share_work_obs[None] + share_reg_obs[:, None] - (reg_obs.sum(0) / reg_obs.sum())[None, None]
     tot_mod = (P0 * T[None]).sum(axis=(1, 2)) / T.sum()
     tot_obs = obs_res.sum(0) / obs_res.sum()
     summary["mode_choice"] = {
@@ -361,11 +368,11 @@ def run(out: Path = RESULTS, assign_scenarios: bool = True, verbose: bool = True
         "residence_r2_car_share": S.r_squared(S_res[:, 0], share_res_obs[:, 0]),
         "workplace_r2_car_share": S.r_squared(S_work[:, 0], share_work_obs[:, 0]),
         "holdout_cells": int(big.sum()),
-        **{f"holdout_baseline_r2_{m}_share": S.r_squared(sh_base[big][:, k], sh_obs[big][:, k])
-           for k, m in ((0, "car"), (1, "pt"))},
-        **{f"holdout_baseline_weighted_mae_{m}_points": float(np.average(np.abs(sh_base[big][:, k] - sh_obs[big][:, k]),
-                                                                         weights=w_cells) * 100)
-           for k, m in ((0, "car"), (1, "pt"))},
+        **{f"holdout_{b}_r2_{m}_share": S.r_squared(sh[big][:, k], sh_obs[big][:, k])
+           for b, sh in (("baseline", sh_base), ("two_margin_baseline", sh_both)) for k, m in ((0, "car"), (1, "pt"))},
+        **{f"holdout_{b}_weighted_mae_{m}_points": float(np.average(np.abs(sh[big][:, k] - sh_obs[big][:, k]),
+                                                                    weights=w_cells) * 100)
+           for b, sh in (("baseline", sh_base), ("two_margin_baseline", sh_both)) for k, m in ((0, "car"), (1, "pt"))},
         "holdout_r2_car_share": S.r_squared(sh_mod[big][:, 0], sh_obs[big][:, 0]),
         "holdout_r2_pt_share": S.r_squared(sh_mod[big][:, 1], sh_obs[big][:, 1]),
         "holdout_weighted_mae_car_points": float(np.sum(w_cells * np.abs(sh_mod[big][:, 0] - sh_obs[big][:, 0])) / w_cells.sum() * 100),

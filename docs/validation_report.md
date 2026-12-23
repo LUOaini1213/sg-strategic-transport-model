@@ -62,8 +62,10 @@ Calibration targets: Census 2020 mode counts by planning area of residence (30 a
 | Held out: commuter-weighted mean absolute error, car / PT | 3.0 / 3.6 points |
 | Baseline (each workplace area's Census share for every region): R2, car / PT | 0.42 / 0.80 |
 | Baseline: commuter-weighted mean absolute error, car / PT | 4.4 / 3.5 points |
+| Two-margin baseline (workplace area's share + region of residence's share - overall share): R2, car / PT | 0.71 / 0.86 |
+| Two-margin baseline: commuter-weighted mean absolute error, car / PT | 2.8 / 3.1 points |
 
-The held-out cells are not independent of the calibration targets (their sums are the calibration margins), but no cell enters the likelihood on its own. The baseline uses only those margins: the model beats it for car and does not for PT. R2 is the squared Pearson correlation throughout, so it does not register bias. The residence table includes workers with no fixed workplace, whom the commuter matrix leaves out, so the residence targets and the modelled trips do not describe exactly the same people.
+The held-out cells are not independent of the calibration targets (their sums are the calibration margins), but no cell enters the likelihood on its own. The baselines use only those margins and no travel times. The model beats the first for car and does not for PT; the two-margin baseline beats the model for both, so this check does not show that the travel-time terms add accuracy. R2 is the squared Pearson correlation throughout, so it does not register bias. The residence table includes workers with no fixed workplace, whom the commuter matrix leaves out, so the residence targets and the modelled trips do not describe exactly the same people.
 
 Profile of the time coefficient (other parameters re-estimated at each fixed value):
 

@@ -131,7 +131,11 @@ def context() -> dict:
              mc_hold_maept=f(m["holdout_weighted_mae_pt_points"], 1),
              mc_base_r2car=f(m["holdout_baseline_r2_car_share"], 2), mc_base_r2pt=f(m["holdout_baseline_r2_pt_share"], 2),
              mc_base_maecar=f(m["holdout_baseline_weighted_mae_car_points"], 1),
-             mc_base_maept=f(m["holdout_baseline_weighted_mae_pt_points"], 1))
+             mc_base_maept=f(m["holdout_baseline_weighted_mae_pt_points"], 1),
+             mc_two_r2car=f(m["holdout_two_margin_baseline_r2_car_share"], 2),
+             mc_two_r2pt=f(m["holdout_two_margin_baseline_r2_pt_share"], 2),
+             mc_two_maecar=f(m["holdout_two_margin_baseline_weighted_mae_car_points"], 1),
+             mc_two_maept=f(m["holdout_two_margin_baseline_weighted_mae_pt_points"], 1))
     prof = pd.read_csv(RES / "mode_choice_time_profile.csv")
     best = prof[prof.estimated].iloc[0]
     c["profile_table"] = table(
